@@ -129,6 +129,12 @@
       </div>
     </header>
 
+    <div role="alert" class="mb-6 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-xs leading-6 text-amber-100">
+      <strong>نکته حریم خصوصی:</strong>
+      این نسخه با دسترسی اشتراکی عمومی کار می‌کند؛ هر فردی که لینک سایت را داشته باشد می‌تواند اطلاعات، نمره‌ها و فایل‌های بارگذاری‌شده را ببیند و تغییر دهد یا حذف کند.
+      اطلاعات شخصی، محرمانه یا اسناد خصوصی را در این نسخه بارگذاری نکنید.
+    </div>
+
     <!-- STUDENT VIEW (MOHSEN) -->
     <main id="studentSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Left/Right Sidebar: Question Selector -->
@@ -668,7 +674,7 @@
       document.getElementById('studentNoteInput').value = '';
       saveState();
       renderAll();
-      showToast(`${files.length} فایل پاسخ برای محسن ثبت شد.`);
+      showToast(`${files.length} فایل انتخاب شد؛ موارد موفق در سرور ذخیره شدند.`);
     }
 
     async function deleteSubmission(subId) {
@@ -681,8 +687,16 @@
       showToast('فایل پاسخ حذف شد.');
     }
 
-    function resetAllData() {
-      if (!confirm('آیا مطمئن هستید که می‌خواهید تمام فایل‌ها، صورت سوالات و نمرات را پاک کنید؟')) return;
+    async function resetAllData() {
+      if (!confirm('آیا مطمئن هستید که می‌خواهید تمام فایل‌ها، صورت سوالات و نمرات مشترک را برای همه کاربران پاک کنید؟')) return;
+      const paths = [
+        ...Object.values(state.problemFiles || {}).map(file => file?.storagePath).filter(Boolean),
+        ...(state.submissions || []).map(file => file?.storagePath).filter(Boolean)
+      ];
+      if (paths.length) {
+        const { error } = await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+        if (error) console.warn('Storage cleanup warning:', error.message);
+      }
       state = structuredClone(defaultState);
       activeQuestionId = 'q1';
       activeTeacherFileId = null;
@@ -983,8 +997,7 @@
         `;
       }
 
-      // Any Other Binary/Archive Format (*.*)
-      return `
+      // Any Other Binary/Archive Format (*.*)      return `
         ${noteBanner}${headerBar}
         <div class="py-10 text-center space-y-3">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
@@ -997,7 +1010,8 @@
     }
 
     // Problem Statement Modal
-    function openProblemModal() {      const prob = state.problemFiles[activeQuestionId];
+    function openProblemModal() {
+      const prob = state.problemFiles[activeQuestionId];
       if (!prob) return;
       document.getElementById('modalFileTitle').textContent = `صورت سوال: ${prob.name}`;
       const dlBtn = document.getElementById('modalDownloadBtn');
