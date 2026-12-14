@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تکلیف‌یار | سامانه مدیریت تمرین‌های محسن</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at 15% 20%, #1e1b4b 0%, #0f172a 48%, #020617 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -25px) scale(1.12); }
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-2px);
+    }
+    .glass-input {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      transition: all 0.2s ease;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+    .dropzone-active {
+      border-color: #38bdf8 !important;
+      background: rgba(56, 189, 248, 0.14) !important;
+      transform: scale(1.01);
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.6);
+    }
+    .code-dir {
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Ambient Orbs -->
+  <div class="ambient-orb w-96 h-96 bg-indigo-600 top-[-60px] right-[-60px]"></div>
+  <div class="ambient-orb w-80 h-80 bg-cyan-500 bottom-[-40px] left-[-40px]" style="animation-delay: -5s;"></div>
+  <div class="ambient-orb w-72 h-72 bg-fuchsia-600/60 top-[40%] left-[35%]" style="animation-delay: -9s;"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Top Navbar -->
+    <header class="glass-panel rounded-3xl px-5 py-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25">
+          <i data-lucide="layers" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-white">تکلیف‌یار</h1>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 font-medium">پنل اختصاصی محسن</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">بارگذاری صورت سوال و پاسخ تمرین‌ها با پشتیبانی از تمامی فرمت‌ها (*.*)</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Reset -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="glass-card p-1 rounded-2xl flex items-center gap-1">
+          <button id="btnStudentView" onclick="switchRole('student')" class="px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>نمای محسن (دانشجو)</span>
+          </button>
+          <button id="btnTeacherView" onclick="switchRole('teacher')" class="px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all text-slate-300 hover:text-white">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            <span>نمای استاد</span>
+          </button>
+        </div>
+
+        <button onclick="resetAllData()" title="پاکسازی همه داده‌ها" class="glass-card px-3.5 py-2.5 rounded-2xl text-xs font-medium text-rose-300 hover:text-rose-200 hover:border-rose-400/40 flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">پاکسازی داده‌ها</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- STUDENT VIEW (MOHSEN) -->
+    <main id="studentSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left/Right Sidebar: Question Selector -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="glass-panel rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-5 h-5 text-sky-400"></i>
+              <span>فهرست سوالات</span>
+            </h2>
+            <button onclick="openAddQuestionModal()" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 flex items-center gap-1 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>سوال جدید</span>
+            </button>
+          </div>
+          <div id="studentQuestionList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="glass-panel rounded-3xl p-5 grid grid-cols-2 gap-3">
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <div id="statTotalQuestions" class="text-2xl font-extrabold text-sky-400">0</div>
+            <div class="text-xs text-slate-300 mt-1">تعداد سوالات</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <div id="statTotalFiles" class="text-2xl font-extrabold text-emerald-400">0</div>
+            <div class="text-xs text-slate-300 mt-1">فایل‌های پاسخ محسن</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Area: Problem Statement Upload + Answer Upload -->
+      <section class="lg:col-span-8 space-y-6">
+        <!-- Active Question Header -->
+        <div class="glass-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs text-sky-300 font-medium">سوال انتخاب‌شده فعلی</span>
+            <h3 id="activeQuestionTitleStudent" class="text-lg font-bold text-white mt-0.5">سوال ۱</h3>
+          </div>
+          <button onclick="editCurrentQuestionTitle()" class="glass-card px-3.5 py-2 rounded-xl text-xs text-slate-200 hover:text-white flex items-center gap-1.5">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>ویرایش عنوان سوال</span>
+          </button>
+        </div>
+
+        <!-- 1. Problem Statement File Section -->
+        <div class="glass-panel rounded-3xl p-6 border-amber-400/25">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+                <i data-lucide="file-question" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="text-base font-bold text-white">فایل صورت سوال</h4>
+                <p class="text-xs text-slate-300">فایل PDF، تصویر، Word یا هر فرمت دیگری از متن صورت این سوال را بارگذاری کنید</p>
+              </div>
+            </div>
+            <label class="cursor-pointer px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="paperclip" class="w-4 h-4"></i>
+              <span id="problemUploadBtnLabel">بارگذاری صورت سوال</span>
+              <input type="file" id="problemFileInput" class="hidden" onchange="handleProblemFileUpload(event)" />
+            </label>
+          </div>
+
+          <div id="problemFileContainer"></div>
+        </div>
+
+        <!-- 2. Mohsen's Answer Upload Section -->
+        <div class="glass-panel rounded-3xl p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300">
+              <i data-lucide="folder-up" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-base font-bold text-white">بارگذاری فایل‌های پاسخ محسن</h4>
+              <p class="text-xs text-slate-300">پشتیبانی از تمامی پسوندها (کد، تصویر، PDF، صوت، ویدیو، ZIP و ...)</p>
+            </div>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div id="answerDropzone" onclick="document.getElementById('answerFileInput').click()" class="border-2 border-dashed border-white/25 hover:border-sky-400/70 rounded-2xl p-8 text-center cursor-pointer transition-all bg-slate-900/30">
+            <input type="file" id="answerFileInput" multiple class="hidden" onchange="handleAnswerFilesSelected(event)" />
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 mb-3">
+              <i data-lucide="cloud-upload" class="w-7 h-7"></i>
+            </div>
+            <p class="text-sm font-semibold text-white">فایل‌های پاسخ خود را اینجا رها کنید یا کلیک نمایید</p>
+            <p class="text-xs text-slate-400 mt-1">بدون محدودیت فرمت و نوع فایل (*.*) — امکان انتخاب هم‌زمان چند فایل</p>
+          </div>
+
+          <!-- Optional Note for Answer -->
+          <div class="mt-4">
+            <label class="block text-xs text-slate-300 mb-1.5">توضیحات محسن برای این پاسخ (اختیاری)</label>
+            <textarea id="studentNoteInput" rows="2" placeholder="مثلاً: کد این سوال با پایتون نوشته شده و خروجی در فایل تصویر ضمیمه است..." class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm"></textarea>
+          </div>
+        </div>
+
+        <!-- Uploaded Answers List for Current Question -->
+        <div class="glass-panel rounded-3xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="files" class="w-5 h-5 text-emerald-400"></i>
+              <span>پاسخ‌های بارگذاری‌شده محسن برای این سوال</span>
+            </h4>
+            <span id="studentQuestionFilesBadge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-200">0 فایل</span>
+          </div>
+          <div id="studentUploadedList" class="space-y-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TEACHER VIEW -->
+    <main id="teacherSection" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Sidebar: Select Question to Grade -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="glass-panel rounded-3xl p-5">
+          <h2 class="text-base font-bold text-white flex items-center gap-2 mb-1">
+            <i data-lucide="book-open-check" class="w-5 h-5 text-indigo-400"></i>
+            <span>انتخاب سوال برای بررسی</span>
+          </h2>
+          <p class="text-xs text-slate-400 mb-4">پاسخ‌های ارسالی دانشجو: <strong class="text-sky-300">محسن</strong></p>
+          <div id="teacherQuestionList" class="space-y-2.5"></div>
+        </div>
+      </aside>
+
+      <!-- Main Viewer & Grading Area -->
+      <section class="lg:col-span-8 space-y-6">
+        <!-- Question & Problem Statement Bar -->
+        <div class="glass-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200">دانشجو: محسن</span>
+              <span id="teacherGradeBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200">نمره ثبت نشده</span>
+            </div>
+            <h3 id="activeQuestionTitleTeacher" class="text-lg font-bold text-white mt-1.5">سوال ۱</h3>
+          </div>
+          <div id="teacherProblemFileAction"></div>
+        </div>
+
+        <!-- File Tabs & Multi-Format Previewer -->
+        <div class="glass-panel rounded-3xl p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-slate-200">فایل‌های پاسخ محسن</h4>
+            <span id="teacherFilesCount" class="text-xs text-slate-400">0 فایل</span>
+          </div>
+
+          <!-- Tabs -->
+          <div id="teacherFileTabs" class="flex flex-wrap gap-2 mb-5"></div>
+
+          <!-- Preview Box -->
+          <div id="teacherPreviewContainer" class="min-h-[260px] rounded-2xl bg-slate-950/60 border border-white/10 p-4 flex flex-col justify-center"></div>
+        </div>
+
+        <!-- Grading & Feedback Panel -->
+        <div class="glass-panel rounded-3xl p-6">
+          <h4 class="text-base font-bold text-white flex items-center gap-2 mb-4">
+            <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
+            <span>ارزیابی و ثبت نمره محسن</span>
+          </h4>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-4">
+            <div class="md:col-span-8">
+              <label class="block text-xs text-slate-300 mb-2">نمره این سوال (از ۰ تا ۲۰)</label>
+              <input type="range" id="gradeSlider" min="0" max="20" step="0.25" value="20" oninput="syncGradeInput(this.value)" class="w-full accent-sky-400 cursor-pointer" />
+            </div>
+            <div class="md:col-span-4">
+              <input type="number" id="gradeNumber" min="0" max="20" step="0.25" value="20" oninput="syncGradeSlider(this.value)" class="glass-input w-full rounded-2xl px-4 py-2.5 text-center text-lg font-extrabold text-sky-300" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button type="button" onclick="appendFeedback('عالی و بسیار دقیق بود.')" class="text-xs px-3 py-1.5 rounded-xl glass-card text-emerald-300">+ عالی و دقیق</button>
+            <button type="button" onclick="appendFeedback('ساختار کد و مستندسازی بسیار تمیز است.')" class="text-xs px-3 py-1.5 rounded-xl glass-card text-sky-300">+ کدنویسی تمیز</button>
+            <button type="button" onclick="appendFeedback('نیاز به بررسی بیشتر موارد مرزی دارد.')" class="text-xs px-3 py-1.5 rounded-xl glass-card text-amber-300">+ بررسی موارد مرزی</button>
+          </div>
+
+          <textarea id="teacherFeedbackInput" rows="2" placeholder="یادداشت یا بازخورد استاد برای محسن..." class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm mb-4"></textarea>
+
+          <div class="flex justify-end">
+            <button onclick="saveTeacherEvaluation()" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center gap-2 transition">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>ثبت نمره و بازخورد</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Preview Modal (for Problem Statement or Fullscreen Image) -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/15 flex items-center justify-between">
+        <h4 id="modalFileTitle" class="text-base font-bold text-white truncate">پیش‌نمایش فایل</h4>
+        <div class="flex items-center gap-2">
+          <a id="modalDownloadBtn" href="#" download class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-semibold flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>دانلود</span>
+          </a>
+          <button onclick="closePreviewModal()" class="p-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="modalBody" class="p-6 overflow-auto flex-1 flex items-center justify-center"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden glass-panel px-4 py-3 rounded-2xl text-sm font-medium text-white shadow-2xl border-sky-400/40 flex items-center gap-2.5">
+    <i data-lucide="info" class="w-4 h-4 text-sky-400"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'taklifyar_mohsen_data_v2';
+    const SUPABASE_URL = 'https://yjvrxgvvixqgazuvvhxy.supabase.co';
+    // Publishable key is intended for browser use. Never put a service_role/secret key here.
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4u6Y7rNj52SooFuMKQDvaQ_gg6FYKSm';
+    const STORAGE_BUCKET = 'taklifyar-files';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const defaultState = {
+      questions: [
+        { id: 'q1', title: 'سوال ۱' },
+        { id: 'q2', title: 'سوال ۲' },
+        { id: 'q3', title: 'سوال ۳' },
+        { id: 'q4', title: 'سوال ۴' }
+      ],
+      problemFiles: {},
+      submissions: [],
+      evaluations: {}
+    };
+
+    let state = loadState();
+    let activeQuestionId = state.questions[0]?.id || 'q1';
+    let activeTeacherFileId = null;
+    let lastServerUpdatedAt = null;
+    let saveQueue = Promise.resolve();
+    let isSavingToServer = false;
+    let remoteChangePending = false;
+    let realtimeChannel = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          questions: parsed.questions?.length ? parsed.questions : structuredClone(defaultState.questions),
+          problemFiles: parsed.problemFiles || {},
+          submissions: parsed.submissions || [],
+          evaluations: parsed.evaluations || {}
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function normalizeState(value) {
+      return {
+        questions: Array.isArray(value?.questions) && value.questions.length ? value.questions : structuredClone(defaultState.questions),
+        problemFiles: value?.problemFiles && typeof value.problemFiles === 'object' ? value.problemFiles : {},
+        submissions: Array.isArray(value?.submissions) ? value.submissions : [],
+        evaluations: value?.evaluations && typeof value.evaluations === 'object' ? value.evaluations : {}
+      };
+    }
+
+    async function initializeSharedState() {
+      try {
+        const { data, error } = await supabase
+          .from('taklifyar_shared_state')
+          .select('state, updated_at')
+          .eq('id', true)
+          .single();
+        if (error) throw error;
+
+        state = normalizeState(data.state);
+        lastServerUpdatedAt = data.updated_at;
+        activeQuestionId = state.questions[0]?.id || 'q1';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        subscribeToSharedChanges();
+        showToast('اطلاعات مشترک از سرور بارگذاری شد.');
+      } catch (error) {
+        console.error('Supabase load error:', error);
+        renderAll();
+        showToast('اتصال به سرور برقرار نشد؛ فعلاً اطلاعات این مرورگر نمایش داده می‌شود.');
+      }
+    }
+
+    function subscribeToSharedChanges() {
+      if (realtimeChannel) supabase.removeChannel(realtimeChannel);
+      realtimeChannel = supabase
+        .channel('taklifyar-shared-state')
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'taklifyar_shared_state',
+          filter: 'id=eq.true'
+        }, async () => {
+          if (isSavingToServer) {
+            remoteChangePending = true;
+            return;
+          }
+          await reloadSharedState();
+        })
+        .subscribe();
+    }
+
+    async function reloadSharedState() {
+      try {
+        const { data, error } = await supabase
+          .from('taklifyar_shared_state')
+          .select('state, updated_at')
+          .eq('id', true)
+          .single();
+        if (error) throw error;
+        if (data.updated_at === lastServerUpdatedAt) return;
+        state = normalizeState(data.state);
+        lastServerUpdatedAt = data.updated_at;
+        activeQuestionId = state.questions.some(q => q.id === activeQuestionId)
+          ? activeQuestionId : (state.questions[0]?.id || 'q1');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        showToast('تغییرات جدید از کاربران دیگر دریافت شد.');
+      } catch (error) {
+        console.error('Supabase realtime reload error:', error);
+      }
+    }
+
+    function saveState() {
+      const snapshot = JSON.parse(JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch (e) {}
+      saveQueue = saveQueue.then(async () => {
+        isSavingToServer = true;
+        try {
+          const { data, error } = await supabase
+            .from('taklifyar_shared_state')
+            .upsert({ id: true, state: snapshot, updated_at: new Date().toISOString() }, { onConflict: 'id' })
+            .select('updated_at')
+            .single();
+          if (error) throw error;
+          lastServerUpdatedAt = data.updated_at;
+        } catch (error) {
+          console.error('Supabase save error:', error);
+          showToast('ذخیره روی سرور ناموفق بود؛ اطلاعات فقط در این مرورگر نگه داشته شد.');
+        } finally {
+          isSavingToServer = false;
+          if (remoteChangePending) {
+            remoteChangePending = false;
+            await reloadSharedState();
+          }
+        }
+      });
+      return saveQueue;
+    }
+
+    async function uploadFileToStorage(file, folder) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'file';
+      const storagePath = `${folder}/${Date.now()}_${crypto.randomUUID()}_${safeName}`;
+      const { error } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(storagePath, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+      if (error) throw error;
+      const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+      return { storagePath, dataUrl: data.publicUrl };
+    }
+
+    async function removeStoredFile(storagePath) {
+      if (!storagePath) return;
+      const { error } = await supabase.storage.from(STORAGE_BUCKET).remove([storagePath]);
+      if (error) console.warn('Storage delete warning:', error.message);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function isTextOrCodeFile(fileName, mimeType) {
+      const textExts = ['txt','md','py','js','ts','jsx','tsx','html','css','json','xml','yaml','yml','c','cpp','h','hpp','java','cs','go','rs','php','rb','sh','sql','csv','log','ini','tex'];
+      const ext = (fileName.split('.').pop() || '').toLowerCase();
+      return (mimeType && mimeType.startsWith('text/')) || textExts.includes(ext);
+    }
+
+    function readTextIfNeeded(file) {
+      return new Promise((resolve) => {
+        if (!isTextOrCodeFile(file.name, file.type) || file.size >= 1024 * 1024) {
+          resolve(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsText(file);
+      });
+    }
+
+    function switchRole(role) {
+      const studentSec = document.getElementById('studentSection');
+      const teacherSec = document.getElementById('teacherSection');
+      const btnS = document.getElementById('btnStudentView');
+      const btnT = document.getElementById('btnTeacherView');
+
+      if (role === 'student') {
+        studentSec.classList.remove('hidden');
+        teacherSec.classList.add('hidden');
+        teacherSec.classList.remove('grid');
+        btnS.className = 'px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md';
+        btnT.className = 'px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all text-slate-300 hover:text-white';
+      } else {
+        studentSec.classList.add('hidden');
+        teacherSec.classList.remove('hidden');
+        teacherSec.classList.add('grid');
+        btnT.className = 'px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md';
+        btnS.className = 'px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all text-slate-300 hover:text-white';
+      }
+      renderAll();
+    }
+
+    function selectQuestion(qId) {
+      activeQuestionId = qId;
+      activeTeacherFileId = null;
+      renderAll();
+    }
+
+    function openAddQuestionModal() {
+      const nextNum = state.questions.length + 1;
+      const title = prompt('عنوان سوال جدید را وارد کنید:', `سوال ${nextNum}`);
+      if (title && title.trim()) {
+        const newId = 'q_' + Date.now();
+        state.questions.push({ id: newId, title: title.trim() });
+        activeQuestionId = newId;
+        saveState();
+        renderAll();
+        showToast('سوال جدید اضافه شد.');
+      }
+    }
+
+    function editCurrentQuestionTitle() {
+      const q = state.questions.find(item => item.id === activeQuestionId);
+      if (!q) return;
+      const updated = prompt('عنوان جدید سوال:', q.title);
+      if (updated && updated.trim()) {
+        q.title = updated.trim();
+        saveState();
+        renderAll();
+        showToast('عنوان سوال به‌روزرسانی شد.');
+      }
+    }
+
+    // Problem Statement File Upload
+    async function handleProblemFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const [{ dataUrl, storagePath }, textContent] = await Promise.all([
+          uploadFileToStorage(file, `problem-files/${activeQuestionId}`),
+          readTextIfNeeded(file)
+        ]);
+        const previousPath = state.problemFiles[activeQuestionId]?.storagePath;
+        state.problemFiles[activeQuestionId] = {
+          name: file.name,
+          size: file.size,
+          type: file.type || 'application/octet-stream',
+          dataUrl,
+          storagePath,
+          textContent,
+          uploadedAt: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+        };
+        if (previousPath) await removeStoredFile(previousPath);
+      } catch (error) {
+        console.error(error);
+        showToast('بارگذاری فایل صورت سوال ناموفق بود: ' + (error.message || 'خطای نامشخص'));
+        return;
+      }
+      event.target.value = '';
+      saveState();
+      renderAll();
+      showToast(`فایل صورت سوال «${file.name}» بارگذاری شد.`);
+    }
+
+    async function deleteProblemFile() {
+      const oldFile = state.problemFiles[activeQuestionId];
+      if (oldFile?.storagePath) await removeStoredFile(oldFile.storagePath);
+      delete state.problemFiles[activeQuestionId];
+      saveState();
+      renderAll();
+      showToast('فایل صورت سوال حذف شد.');
+    }
+
+    // Answer Files Upload
+    async function handleAnswerFilesSelected(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      await processAnswerFiles(files);
+      event.target.value = '';
+    }
+
+    async function processAnswerFiles(files) {
+      const note = document.getElementById('studentNoteInput').value.trim();
+      for (const file of files) {
+        try {
+          const [{ dataUrl, storagePath }, textContent] = await Promise.all([
+            uploadFileToStorage(file, `answers/${activeQuestionId}`),
+            readTextIfNeeded(file)
+          ]);
+          state.submissions.push({
+            id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            questionId: activeQuestionId,
+            studentName: 'محسن',
+            note,
+            fileName: file.name,
+            fileSize: file.size,
+            fileType: file.type || 'application/octet-stream',
+            dataUrl,
+            storagePath,
+            textContent,
+            uploadedAt: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+          });
+        } catch (error) {
+          console.error(error);
+          showToast(`بارگذاری «${file.name}» ناموفق بود: ${error.message || 'خطای نامشخص'}`);
+        }
+      }
+      document.getElementById('studentNoteInput').value = '';
+      saveState();
+      renderAll();
+      showToast(`${files.length} فایل پاسخ برای محسن ثبت شد.`);
+    }
+
+    async function deleteSubmission(subId) {
+      const oldSubmission = state.submissions.find(s => s.id === subId);
+      if (oldSubmission?.storagePath) await removeStoredFile(oldSubmission.storagePath);
+      state.submissions = state.submissions.filter(s => s.id !== subId);
+      if (activeTeacherFileId === subId) activeTeacherFileId = null;
+      saveState();
+      renderAll();
+      showToast('فایل پاسخ حذف شد.');
+    }
+
+    function resetAllData() {
+      if (!confirm('آیا مطمئن هستید که می‌خواهید تمام فایل‌ها، صورت سوالات و نمرات را پاک کنید؟')) return;
+      state = structuredClone(defaultState);
+      activeQuestionId = 'q1';
+      activeTeacherFileId = null;
+      saveState();
+      renderAll();
+      showToast('تمامی داده‌ها پاکسازی شدند.');
+    }
+
+    // Drag and Drop setup
+    const dropzone = document.getElementById('answerDropzone');
+    ['dragenter', 'dragover'].forEach(evtName => {
+      dropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dropzone-active');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evtName => {
+      dropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dropzone-active');
+      });
+    });
+    dropzone.addEventListener('drop', async (e) => {
+      const files = Array.from(e.dataTransfer?.files || []);
+      if (files.length) await processAnswerFiles(files);
+    });
+
+    // Render Functions
+    function renderAll() {
+      const activeQ = state.questions.find(q => q.id === activeQuestionId) || state.questions[0];
+      if (!activeQ) return;
+      activeQuestionId = activeQ.id;
+
+      document.getElementById('activeQuestionTitleStudent').textContent = activeQ.title;
+      document.getElementById('activeQuestionTitleTeacher').textContent = activeQ.title;
+      document.getElementById('statTotalQuestions').textContent = state.questions.length;
+      document.getElementById('statTotalFiles').textContent = state.submissions.length;
+
+      renderQuestionLists();
+      renderProblemFileBox();
+      renderStudentSubmissions();
+      renderTeacherPanel();
+      lucide.createIcons();
+    }
+
+    function renderQuestionLists() {
+      const sList = document.getElementById('studentQuestionList');
+      const tList = document.getElementById('teacherQuestionList');
+      sList.innerHTML = '';
+      tList.innerHTML = '';
+
+      state.questions.forEach((q) => {
+        const count = state.submissions.filter(s => s.questionId === q.id).length;
+        const hasProb = Boolean(state.problemFiles[q.id]);
+        const evalData = state.evaluations[q.id];
+        const isSelected = q.id === activeQuestionId;
+
+        const baseClass = isSelected
+          ? 'bg-gradient-to-r from-sky-500/25 to-indigo-500/25 border-sky-400/60 text-white shadow-md'
+          : 'glass-card text-slate-300 hover:text-white';
+
+        // Student sidebar item
+        sList.innerHTML += `
+          <button onclick="selectQuestion('${q.id}')" class="w-full text-right px-4 py-3 rounded-2xl border flex items-center justify-between transition ${baseClass}">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="w-2.5 h-2.5 rounded-full ${count > 0 ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
+              <span class="text-sm font-semibold truncate">${q.title}</span>
+              ${hasProb ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">صورت سوال</span>' : ''}
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-lg bg-white/10 text-slate-200">${count} پاسخ</span>
+          </button>
+        `;
+
+        // Teacher sidebar item
+        tList.innerHTML += `
+          <button onclick="selectQuestion('${q.id}')" class="w-full text-right px-4 py-3 rounded-2xl border flex items-center justify-between transition ${baseClass}">
+            <div class="truncate">
+              <div class="text-sm font-semibold truncate">${q.title}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${count} فایل پاسخ ${hasProb ? '• دارای فایل صورت سوال' : ''}</div>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-xl ${evalData ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold' : 'bg-white/10 text-slate-300'}">
+              ${evalData ? evalData.score + ' / 20' : 'در انتظار'}
+            </span>
+          </button>
+        `;
+      });
+    }
+
+    function renderProblemFileBox() {
+      const container = document.getElementById('problemFileContainer');
+      const btnLabel = document.getElementById('problemUploadBtnLabel');
+      const prob = state.problemFiles[activeQuestionId];
+
+      if (!prob) {
+        btnLabel.textContent = 'بارگذاری صورت سوال';
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-amber-400/25 bg-amber-500/5 p-4 text-center text-xs text-slate-300">
+            هنوز فایل صورت سوالی برای این بخش بارگذاری نشده است.
+          </div>
+        `;
+        return;
+      }
+
+      btnLabel.textContent = 'تغییر فایل صورت سوال';
+      container.innerHTML = `
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-amber-400/30">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-300 shrink-0">
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white truncate">${prob.name}</p>
+              <p class="text-xs text-slate-400">${formatBytes(prob.size)} • بارگذاری در ${prob.uploadedAt}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openProblemModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span>مشاهده</span>
+            </button>
+            <a href="${prob.dataUrl}" download="${prob.name}" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>دانلود</span>
+            </a>
+            <button onclick="deleteProblemFile()" class="p-1.5 rounded-xl hover:bg-rose-500/20 text-rose-300" title="حذف صورت سوال">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentSubmissions() {
+      const list = document.getElementById('studentUploadedList');
+      const qSubs = state.submissions.filter(s => s.questionId === activeQuestionId);
+      document.getElementById('studentQuestionFilesBadge').textContent = `${qSubs.length} فایل`;
+
+      if (!qSubs.length) {
+        list.innerHTML = `
+          <div class="text-center py-8 text-slate-400 text-sm">
+            هنوز فایل پاسخی برای این سوال بارگذاری نشده است.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = qSubs.map(sub => `
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0">
+              <i data-lucide="file-check" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white truncate">${sub.fileName}</p>
+              <p class="text-xs text-slate-400">${formatBytes(sub.fileSize)} • ارسال‌شده توسط محسن (${sub.uploadedAt})</p>
+              ${sub.note ? `<p class="text-xs text-sky-200/90 mt-1 bg-sky-500/10 px-2.5 py-1 rounded-lg inline-block">توضیح: ${sub.note}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="${sub.dataUrl}" download="${sub.fileName}" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs flex items-center gap-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>دانلود</span>
+            </a>
+            <button onclick="deleteSubmission('${sub.id}')" class="p-2 rounded-xl hover:bg-rose-500/20 text-rose-300 transition" title="حذف فایل">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTeacherPanel() {
+      const qSubs = state.submissions.filter(s => s.questionId === activeQuestionId);
+      const prob = state.problemFiles[activeQuestionId];
+      const evalData = state.evaluations[activeQuestionId];
+
+      // Problem file button in teacher view
+      const probAction = document.getElementById('teacherProblemFileAction');
+      if (prob) {
+        probAction.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button onclick="openProblemModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="file-question" class="w-4 h-4"></i>
+              <span>مشاهده صورت سوال (${prob.name})</span>
+            </button>
+            <a href="${prob.dataUrl}" download="${prob.name}" class="p-2 rounded-xl glass-card text-amber-200 hover:text-white" title="دانلود صورت سوال">
+              <i data-lucide="download" class="w-4 h-4"></i>
+            </a>
+          </div>
+        `;
+      } else {
+        probAction.innerHTML = `<span class="text-xs text-slate-400">بدون فایل صورت سوال</span>`;
+      }
+
+      // Grade badge & inputs
+      const badge = document.getElementById('teacherGradeBadge');
+      if (evalData) {
+        badge.textContent = `نمره ثبت‌شده: ${evalData.score} از ۲۰`;
+        badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold';
+        document.getElementById('gradeSlider').value = evalData.score;
+        document.getElementById('gradeNumber').value = evalData.score;
+        document.getElementById('teacherFeedbackInput').value = evalData.feedback || '';
+      } else {
+        badge.textContent = 'نمره ثبت نشده';
+        badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-300';
+        document.getElementById('gradeSlider').value = 20;
+        document.getElementById('gradeNumber').value = 20;
+        document.getElementById('teacherFeedbackInput').value = '';
+      }
+
+      document.getElementById('teacherFilesCount').textContent = `${qSubs.length} فایل`;
+      const tabsContainer = document.getElementById('teacherFileTabs');
+      const previewContainer = document.getElementById('teacherPreviewContainer');
+
+      if (!qSubs.length) {
+        tabsContainer.innerHTML = '';
+        previewContainer.innerHTML = `
+          <div class="text-center py-10 text-slate-400">
+            <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
+            <p class="text-sm">محسن هنوز پاسخی برای این سوال بارگذاری نکرده است.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!activeTeacherFileId || !qSubs.some(s => s.id === activeTeacherFileId)) {
+        activeTeacherFileId = qSubs[0].id;
+      }
+
+      tabsContainer.innerHTML = qSubs.map(sub => {
+        const active = sub.id === activeTeacherFileId;
+        return `
+          <button onclick="selectTeacherFile('${sub.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition ${active ? 'bg-sky-500/25 border-sky-400 text-white' : 'glass-card text-slate-300 hover:text-white'}">
+            <i data-lucide="file" class="w-3.5 h-3.5"></i>
+            <span class="max-w-[180px] truncate">${sub.fileName}</span>
+          </button>
+        `;
+      }).join('');
+
+      const currentFile = qSubs.find(s => s.id === activeTeacherFileId);
+      previewContainer.innerHTML = buildFilePreviewHTML(currentFile);
+    }
+
+    function selectTeacherFile(subId) {
+      activeTeacherFileId = subId;
+      renderTeacherPanel();
+      lucide.createIcons();
+    }
+
+    function buildFilePreviewHTML(fileObj) {
+      const ext = (fileObj.fileName.split('.').pop() || '').toLowerCase();
+      const mime = fileObj.fileType || '';
+      const noteBanner = fileObj.note
+        ? `<div class="mb-3 px-3.5 py-2 rounded-xl bg-sky-500/15 border border-sky-400/30 text-xs text-sky-100"><strong>توضیح محسن:</strong> ${fileObj.note}</div>`
+        : '';
+
+      const headerBar = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
+          <div class="text-xs text-slate-300">
+            <strong class="text-white">${fileObj.fileName}</strong> (${formatBytes(fileObj.size || fileObj.fileSize)})
+          </div>
+          <a href="${fileObj.dataUrl}" download="${fileObj.fileName}" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>دانلود فایل اصلی</span>
+          </a>
+        </div>
+      `;
+
+      // Image
+      if (mime.startsWith('image/') || ['png','jpg','jpeg','gif','webp','svg'].includes(ext)) {
+        return `${noteBanner}${headerBar}<div class="flex justify-center"><img src="${fileObj.dataUrl}" alt="${fileObj.fileName}" class="max-h-[420px] rounded-xl object-contain shadow-lg" /></div>`;
+      }
+
+      // PDF
+      if (mime === 'application/pdf' || ext === 'pdf') {
+        return `${noteBanner}${headerBar}<iframe src="${fileObj.dataUrl}" class="w-full h-[460px] rounded-xl border border-white/10 bg-white"></iframe>`;
+      }
+
+      // Audio
+      if (mime.startsWith('audio/') || ['mp3','wav','ogg','m4a'].includes(ext)) {
+        return `${noteBanner}${headerBar}<div class="py-8 flex flex-col items-center"><audio controls src="${fileObj.dataUrl}" class="w-full max-w-md"></audio></div>`;
+      }
+
+      // Video
+      if (mime.startsWith('video/') || ['mp4','webm','mov'].includes(ext)) {
+        return `${noteBanner}${headerBar}<video controls src="${fileObj.dataUrl}" class="w-full max-h-[420px] rounded-xl"></video>`;
+      }
+
+      // Code / Text
+      if (fileObj.textContent !== null && fileObj.textContent !== undefined) {
+        const escaped = fileObj.textContent
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        return `
+          ${noteBanner}${headerBar}
+          <pre class="code-dir text-xs leading-relaxed text-emerald-200 bg-slate-950/90 p-4 rounded-xl overflow-auto max-h-[420px] border border-white/10"><code>${escaped}</code></pre>
+        `;
+      }
+
+      // Any Other Binary/Archive Format (*.*)
+      return `
+        ${noteBanner}${headerBar}
+        <div class="py-10 text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+            <i data-lucide="package" class="w-7 h-7"></i>
+          </div>
+          <p class="text-sm font-bold text-white">فایل با فرمت اختصاصی (.${ext || 'file'})</p>
+          <p class="text-xs text-slate-400">این فرمت با موفقیت ذخیره شده است و برای بررسی کامل می‌توانید آن را دانلود کنید.</p>
+        </div>
+      `;
+    }
+
+    // Problem Statement Modal
+    function openProblemModal() {      const prob = state.problemFiles[activeQuestionId];
+      if (!prob) return;
+      document.getElementById('modalFileTitle').textContent = `صورت سوال: ${prob.name}`;
+      const dlBtn = document.getElementById('modalDownloadBtn');
+      dlBtn.href = prob.dataUrl;
+      dlBtn.download = prob.name;
+      document.getElementById('modalBody').innerHTML = `<div class="w-full">${buildFilePreviewHTML(prob)}</div>`;
+      const modal = document.getElementById('previewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('previewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Grading Helpers
+    function syncGradeInput(val) {
+      document.getElementById('gradeNumber').value = val;
+    }
+    function syncGradeSlider(val) {
+      const clamped = Math.max(0, Math.min(20, parseFloat(val) || 0));
+      document.getElementById('gradeSlider').value = clamped;
+    }
+    function appendFeedback(text) {
+      const box = document.getElementById('teacherFeedbackInput');
+      box.value = box.value ? box.value + ' ' + text : text;
+    }
+    function saveTeacherEvaluation() {
+      const score = parseFloat(document.getElementById('gradeNumber').value) || 0;
+      const feedback = document.getElementById('teacherFeedbackInput').value.trim();
+      state.evaluations[activeQuestionId] = { score, feedback };
+      saveState();
+      renderAll();
+      showToast(`نمره ${score} برای محسن ثبت شد.`);
+    }
+
+    // Init: load shared state first, then listen for live updates.
+    renderAll();
+    initializeSharedState();
+  </script>
+</body>
+</html>
