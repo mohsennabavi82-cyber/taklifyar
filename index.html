@@ -216,7 +216,7 @@
 
           <!-- Drag & Drop Zone -->
           <div id="answerDropzone" onclick="document.getElementById('answerFileInput').click()" class="border-2 border-dashed border-white/25 hover:border-sky-400/70 rounded-2xl p-8 text-center cursor-pointer transition-all bg-slate-900/30">
-            <input type="file" id="answerFileInput" multiple class="hidden" onchange="handleAnswerFilesSelected(event)" />
+            <input type="file" id="answerFileInput" multiple class="hidden" onclick="event.stopPropagation()" onchange="handleAnswerFilesSelected(event)" />
             <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 mb-3">
               <i data-lucide="cloud-upload" class="w-7 h-7"></i>
             </div>
@@ -496,7 +496,8 @@
 
     async function uploadFileToStorage(file, folder) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'file';
-      const storagePath = `${folder}/${Date.now()}_${crypto.randomUUID()}_${safeName}`;
+      const uniqueId = globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      const storagePath = `${folder}/${uniqueId}_${safeName}`;
       const { error } = await supabase.storage
         .from(STORAGE_BUCKET)
         .upload(storagePath, file, { contentType: file.type || 'application/octet-stream', upsert: false });
@@ -601,8 +602,10 @@
 
     // Problem Statement File Upload
     async function handleProblemFileUpload(event) {
-      const file = event.target.files?.[0];
+      const input = event.target;
+      const file = input.files?.[0];
       if (!file) return;
+      showToast(`در حال آماده‌سازی بارگذاری «${file.name}»...`);
       try {
         const [{ dataUrl, storagePath }, textContent] = await Promise.all([
           uploadFileToStorage(file, `problem-files/${activeQuestionId}`),
@@ -623,8 +626,9 @@
         console.error(error);
         showToast('بارگذاری فایل صورت سوال ناموفق بود: ' + (error.message || 'خطای نامشخص'));
         return;
+      } finally {
+        input.value = '';
       }
-      event.target.value = '';
       saveState();
       renderAll();
       showToast(`فایل صورت سوال «${file.name}» بارگذاری شد.`);
@@ -649,7 +653,10 @@
 
     async function processAnswerFiles(files) {
       const note = document.getElementById('studentNoteInput').value.trim();
+      let successCount = 0;
+      showToast(`شروع بارگذاری ${files.length} فایل...`);
       for (const file of files) {
+        showToast(`در حال بارگذاری «${file.name}»...`);
         try {
           const [{ dataUrl, storagePath }, textContent] = await Promise.all([
             uploadFileToStorage(file, `answers/${activeQuestionId}`),
@@ -668,6 +675,7 @@
             textContent,
             uploadedAt: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
           });
+          successCount++;
         } catch (error) {
           console.error(error);
           showToast(`بارگذاری «${file.name}» ناموفق بود: ${error.message || 'خطای نامشخص'}`);
@@ -676,7 +684,7 @@
       document.getElementById('studentNoteInput').value = '';
       saveState();
       renderAll();
-      showToast(`${files.length} فایل انتخاب شد؛ موارد موفق در سرور ذخیره شدند.`);
+      showToast(`بارگذاری تمام شد: ${successCount} از ${files.length} فایل با موفقیت ذخیره شد.`);
     }
 
     async function deleteSubmission(subId) {
